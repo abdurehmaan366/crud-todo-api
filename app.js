@@ -23,6 +23,10 @@ const tasks = [
     }
 ]
 
+// to handle post requests
+app.use(express.json());
+app.use(express.urlencoded());
+
 /*
 app.get('/', (req, res) => {
     res.send('Hello World!');
@@ -60,8 +64,29 @@ app.get('/tasks/:id', (req, res) => {
         res.json(task);
     }
     else {
-        res.status(404).json({ "error": "Task 99 not found" });
+        res.status(404).json({
+            error: "Task 99 not found"
+        });
     }
+})
+
+app.post('/tasks', (req, res) => {
+    const title = req.body.title;
+
+    if (!title) {
+        res.status(400).json({
+            error: 'Title is required.'
+        })
+    }
+
+    const newtask = {
+        id: tasks.length + 1,
+        title: title,
+        done: false
+    }
+
+    tasks.push(newtask);
+    res.status(201).json(newtask);
 })
 
 app.listen(port, () => {

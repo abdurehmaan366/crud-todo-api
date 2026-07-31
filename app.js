@@ -79,14 +79,57 @@ app.post('/tasks', (req, res) => {
         })
     }
 
+    const nextId = tasks.length > 0 ? Math.max(...tasks.map(task => task.id)) + 1 : 1;
+
     const newtask = {
-        id: tasks.length + 1,
+        id: nextId,
         title: title,
         done: false
     }
 
     tasks.push(newtask);
     res.status(201).json(newtask);
+})
+
+app.put('/tasks/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const task = tasks.find(task => task.id === id);
+
+    if (!task) {
+        return res.status(404).json({
+            error: "Task not found"
+        })
+    }
+
+    const title = req.body.title;
+    const done = req.body.done;
+
+    if (!title && done === undefined) {
+        return res.status(400).json({
+            error: 'Request Body cannot be empty.'
+        })
+    }
+
+    if (title) task.title = title;
+    if (done !== undefined) task.done = done;
+
+    res.json(task); // displays updated task
+})
+
+app.delete('/tasks/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const task = tasks.find(task => task.id === id);
+    const idx = tasks.indexOf(task);
+
+    if (!task) {
+        return res.status(404).json({
+            error: "Task not found"
+        })
+    }
+
+    tasks.splice(idx, 1); // deletes task
+
+    res.sendStatus(204); // displays empty body of deleted task
 })
 
 app.listen(port, () => {
